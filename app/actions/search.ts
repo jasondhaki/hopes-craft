@@ -1,25 +1,16 @@
 "use server";
 
-import { client } from "../../lib/sanity";
+import { client, PRODUCT_FIELDS, type Product } from "../../lib/sanity";
 
-export async function searchProducts(searchQuery: string) {
-  // Don't search if the query is too short
-  if (!searchQuery || searchQuery.length < 2) return [];
-
-  // Use GROQ wildcard matching to find anything that matches the search term
-  const query = `*[_type == "product" && (title match $searchTerm || name match $searchTerm)] | order(_createdAt desc)[0...5] {
-    _id,
-    title,
-    name,
-    "slug": slug.current,
-    priceBDT,
-    priceUSD,
-    "imageUrl": image.asset->url
-  }`;
+export async function searchProducts(searchQuery: string): Promise<Product[]> {
+  const term = typeof searchQuery === "string" ? searchQuery.replace(/\*/g, "").trim().slice(0, 80) : "";
+  if (term.length < 2) return [];
 
   try {
-    const results = await client.fetch(query, { searchTerm: `*${searchQuery}*` });
-    return results;
+    return await client.fetch<Product[]>(
+      `*[_type == "product" && (title match $searchTerm || name match $searchTerm)] | order(_createdAt desc)[0...5] { ${PRODUCT_FIELDS} }`,
+      { searchTerm: `*${term}*` },
+    );
   } catch (error) {
     console.error("Search error:", error);
     return [];

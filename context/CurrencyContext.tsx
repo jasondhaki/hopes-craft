@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
-
-type Currency = "USD" | "BDT";
+import { createContext, useContext, ReactNode } from "react";
+import type { Currency } from "../lib/checkout";
+import { useStoredState } from "../lib/useStoredState";
 
 interface CurrencyContextType {
   currency: Currency;
@@ -11,19 +11,13 @@ interface CurrencyContextType {
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
+const parseCurrency = (value: unknown): Currency => (value === "USD" ? "USD" : "BDT");
+
 export function CurrencyProvider({ children }: { children: ReactNode }) {
-  // We still default to BDT exactly as you requested earlier
-  const [currency, setCurrency] = useState<Currency>("BDT");
+  const [currency, setCurrency] = useStoredState("hopes-craft-currency", parseCurrency);
+  const toggleCurrency = () => setCurrency((prev) => (prev === "USD" ? "BDT" : "USD"));
 
-  const toggleCurrency = () => {
-    setCurrency((prev) => (prev === "USD" ? "BDT" : "USD"));
-  };
-
-  return (
-    <CurrencyContext.Provider value={{ currency, toggleCurrency }}>
-      {children}
-    </CurrencyContext.Provider>
-  );
+  return <CurrencyContext.Provider value={{ currency, toggleCurrency }}>{children}</CurrencyContext.Provider>;
 }
 
 export function useCurrency() {

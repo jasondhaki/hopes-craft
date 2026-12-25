@@ -1,28 +1,32 @@
-import { client } from "../../../lib/sanity";
+import { cache } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { client, PRODUCT_FIELDS, type Product } from "../../../lib/sanity";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import ProductActions from "../../../components/ProductActions";
 
-// Forces the route to be dynamic, ensuring we always fetch latest data
-export const dynamic = "force-dynamic";
+// cache() lets the metadata and the page share one request
+const getProduct = cache((slug: string) =>
+  client.fetch<(Product & { weight?: number; description?: string }) | null>(
+    `*[_type == "product" && slug.current == $slug][0] { ${PRODUCT_FIELDS}, weight, description }`,
+    { slug },
+  ),
+);
 
-const query = `*[_type == "product" && slug.current == $slug][0] {
-  _id,
-  title,
-  name,
-  "slug": slug.current,
-  priceBDT,
-  priceUSD,
-  "imageUrl": image.asset->url,
-  "category": category->title,
-  weight
-}`;
+const FALLBACK_DESCRIPTION =
+  "Woven with heritage, this authentic jute product represents hours of dedicated craftsmanship. Perfectly blending sustainable utility with modern aesthetic appeal for your home.";
 
-// Optional: Adds SEO metadata dynamically
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: `Product: ${slug.replace(/-/g, ' ')} | Hope's Craft` };
+  const product = await getProduct(slug);
+  if (!product) return { title: "Product not found" };
+  return {
+    title: product.title || product.name || "Product",
+    description: (product.description || FALLBACK_DESCRIPTION).slice(0, 160),
+    openGraph: product.imageUrl ? { images: [product.imageUrl] } : undefined,
+  };
 }
 
 export default async function ProductDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -30,7 +34,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
   const { slug } = await params;
 
   // 2. Fetch data
-  const product = await client.fetch(query, { slug });
+  const product = await getProduct(slug);
 
   // 3. Handle missing product
   if (!product) {
@@ -54,10 +58,13 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24">
           <div className="relative w-full aspect-square bg-gray-50 rounded-sm overflow-hidden">
             {product.imageUrl ? (
-              <img
+              <Image
                 src={product.imageUrl}
                 alt={displayTitle}
-                className="w-full h-full object-cover"
+                fill
+                preload
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-400 font-sans text-sm">
@@ -77,10 +84,8 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
               {displayTitle}
             </h1>
 
-            <p className="font-sans text-lg text-gray-600 mb-8 leading-relaxed">
-              Woven with heritage, this authentic jute product represents hours of 
-              dedicated craftsmanship. Perfectly blending sustainable utility with 
-              modern aesthetic appeal for your home.
+            <p className="font-sans text-lg text-gray-600 mb-8 leading-relaxed whitespace-pre-line">
+              {product.description || FALLBACK_DESCRIPTION}
             </p>
 
             {product.weight && (

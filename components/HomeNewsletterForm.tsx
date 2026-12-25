@@ -2,20 +2,20 @@
 
 import { useState } from "react";
 import { subscribeToNewsletter } from "../app/actions/subscribe";
+import Honeypot from "./Honeypot";
 
 export default function HomeNewsletterForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [email, setEmail] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    const formData = new FormData();
-    formData.append("email", email);
+    const formData = new FormData(e.currentTarget);
 
-    const result = await subscribeToNewsletter(formData);
+    const result = await subscribeToNewsletter(formData).catch(() => ({ success: false }));
     
     if (result.success) {
       setStatus("success");
@@ -37,9 +37,11 @@ export default function HomeNewsletterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center justify-center w-full max-w-lg mx-auto gap-3 mb-10">
+      <Honeypot />
       <input 
         type="email" 
         name="email"
+        aria-label="Email address"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Enter your email address..." 
@@ -53,6 +55,7 @@ export default function HomeNewsletterForm() {
       >
         {isSubmitting ? "Subscribing..." : "Subscribe"}
       </button>
+      {status === "error" && <p role="alert" className="text-red-200 text-sm font-sans">Something went wrong. Please try again.</p>}
     </form>
   );
 }

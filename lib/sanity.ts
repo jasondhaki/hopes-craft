@@ -1,18 +1,31 @@
 import { createClient } from "next-sanity";
-import imageUrlBuilder from "@sanity/image-url";
 
-// 1. Establish the connection client
+// Read-only client for public content. Orders are handled in lib/orders.ts.
 export const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
   apiVersion: "2026-05-27", // Matched exactly to your sanity/env.ts
-  useCdn: true, // Enables Edge caching for lightning-fast loading
+  useCdn: true,
 });
 
-// 2. Initialize the Image Builder
-const builder = imageUrlBuilder(client);
-
-// 3. Helper function to generate usable image URLs from Sanity's raw image data
-export function urlFor(source: any) {
-  return builder.image(source);
+export interface Product {
+  _id: string;
+  title?: string | null;
+  name?: string | null;
+  slug: string;
+  imageUrl?: string | null;
+  priceBDT?: number | null;
+  priceUSD?: number | null;
+  category?: string | null;
 }
+
+export interface Category {
+  _id: string;
+  title: string;
+  imageUrl?: string | null;
+}
+
+// Originals are multi-megabyte PNGs, so Sanity shrinks them before next/image fetches them
+export const IMAGE_URL = `image.asset->url + "?w=1200&fm=webp&q=80"`;
+
+export const PRODUCT_FIELDS = `_id, title, name, "slug": slug.current, "imageUrl": ${IMAGE_URL}, priceBDT, priceUSD, "category": category->title`;

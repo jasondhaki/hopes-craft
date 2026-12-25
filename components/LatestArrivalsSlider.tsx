@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import ProductCard from "./ProductCard";
+import type { Product } from "../lib/sanity";
 
-export default function LatestArrivalsSlider({ products }: { products: any[] }) {
+export default function LatestArrivalsSlider({ products }: { products: Product[] }) {
   const sliderRef = useRef<HTMLDivElement>(null);
 
   // THE TRICK: We duplicate the 10 products to create a massive scrolling buffer.
@@ -14,7 +15,11 @@ export default function LatestArrivalsSlider({ products }: { products: any[] }) 
     const slider = sliderRef.current;
     if (!slider || products.length === 0) return;
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const scrollInterval = setInterval(() => {
+      // Do not move the cards while someone is using them
+      if (slider.matches(":hover, :focus-within")) return;
       const firstChild = slider.children[0] as HTMLElement;
       
       // Calculate the exact width of one card + the CSS gap (24px for gap-6)

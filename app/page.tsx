@@ -1,34 +1,24 @@
 import Link from "next/link";
-import Image from "next/image"; // <-- NEW IMPORT
+import Image from "next/image";
 import { ArrowRight, Mail } from "lucide-react";
-import { client } from "../lib/sanity";
+import { client, IMAGE_URL, PRODUCT_FIELDS, type Category, type Product } from "../lib/sanity";
 import HeroSlider from "../components/HeroSlider";
 import TrustBar from "../components/TrustBar";
 import ProductCard from "../components/ProductCard";
 import LatestArrivalsSlider from "../components/LatestArrivalsSlider";
 import HomeNewsletterForm from "../components/HomeNewsletterForm";
 
-// Force dynamic to ensure fresh product data
-export const dynamic = "force-dynamic";
+// Rebuilt in the background at most every 30 seconds, so product changes show up quickly
+export const revalidate = 30;
 
-// Fetch data from Sanity
 async function getHomePageData() {
-  const latest = await client.fetch(`*[_type == "product"] | order(_createdAt desc)[0...10] {
-    _id, title, name, "slug": slug.current, "imageUrl": image.asset->url, priceBDT, priceUSD, "category": category->title
-  }`);
-  
-  const bestSellers = await client.fetch(`*[_type == "product" && isBestSeller == true][0...5] {
-    _id, title, name, "slug": slug.current, "imageUrl": image.asset->url, priceBDT, priceUSD, "category": category->title
-  }`);
-
-  // Fetch all categories dynamically
-  const categories = await client.fetch(`*[_type == "category"] {
-    _id, 
-    title, 
-    "slug": slug.current, 
-    "imageUrl": *[_type == "product" && references(^._id)][0].image.asset->url
-  }`);
-  
+  const [latest, bestSellers, categories] = await Promise.all([
+    client.fetch<Product[]>(`*[_type == "product" && defined(slug.current)] | order(_createdAt desc)[0...10] { ${PRODUCT_FIELDS} }`),
+    client.fetch<Product[]>(`*[_type == "product" && defined(slug.current) && isBestSeller == true][0...5] { ${PRODUCT_FIELDS} }`),
+    client.fetch<Category[]>(`*[_type == "category" && defined(title)] {
+      _id, title, "imageUrl": *[_type == "product" && references(^._id) && defined(image.asset)][0].${IMAGE_URL}
+    }`),
+  ]);
   return { latest, bestSellers, categories };
 }
 
@@ -50,8 +40,9 @@ export default async function Home() {
         <div className="absolute inset-0 z-0">
           <Image 
             src="/images/latest-bg.jpg" 
-            alt="Warm sunlit background" 
+            alt=""
             fill
+            sizes="100vw"
             className="object-cover opacity-80" 
           />    
           {/* Bumped opacity to 60% for a better frosted glass effect so cards pop */}
@@ -130,8 +121,9 @@ export default async function Home() {
         <div className="absolute inset-0 z-0">
           <Image 
             src="/images/jute-texture-bg.jpg" 
-            alt="Jute texture background" 
+            alt=""
             fill
+            sizes="100vw"
             className="object-cover opacity-90" 
           />    
           <div className="absolute inset-0 bg-forest-slate/60 backdrop-blur-[2px]"></div>
@@ -144,8 +136,8 @@ export default async function Home() {
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-            {categories.map((cat: any) => (
-              <Link href={`/shop`} key={cat._id} className="group relative aspect-[4/5] overflow-hidden rounded-sm shadow-xl border border-white/10 hover:border-white/30 transition-colors">
+            {categories.map((cat) => (
+              <Link href={`/shop?category=${encodeURIComponent(cat.title)}`} key={cat._id} className="group relative aspect-[4/5] overflow-hidden rounded-sm shadow-xl border border-white/10 hover:border-white/30 transition-colors">
                 
                 {cat.imageUrl ? (
                   <Image src={cat.imageUrl} alt={cat.title} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
@@ -178,7 +170,7 @@ export default async function Home() {
               <Link href="/shop" className="font-sans text-xs font-bold uppercase tracking-widest text-terracotta hover:text-forest-slate transition-colors">Shop Bestsellers</Link>
             </div>
             <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 hide-scrollbar">
-              {bestSellers.map((p: any) => (
+              {bestSellers.map((p) => (
                 <div key={p._id} className="snap-start shrink-0 w-[75vw] md:w-[calc(25%-18px)]">
                   <ProductCard product={p} />
                 </div>
@@ -217,8 +209,9 @@ export default async function Home() {
             <div className="absolute inset-0">
               <Image 
                 src="/images/jute-field-cta.jpg" 
-                alt="Lively jute field" 
+                alt=""
                 fill
+                sizes="100vw"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-forest-slate/70"></div>

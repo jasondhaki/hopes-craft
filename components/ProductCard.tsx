@@ -1,29 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image"; // <-- 1. Imported Next.js Image component
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { useCurrency } from "../context/CurrencyContext";
-import { useCart } from "../context/CartContext";
-
-interface Product {
-  _id: string;
-  title?: string;
-  name?: string; 
-  slug: string;
-  imageUrl: string;
-  priceBDT: number;
-  priceUSD: number;
-  category: string;
-}
+import AddToCartButton from "./AddToCartButton";
+import { formatMoney } from "../lib/checkout";
+import type { Product } from "../lib/sanity";
 
 export default function ProductCard({ product }: { product: Product }) {
   const { currency } = useCurrency();
-  const { addToCart } = useCart();
 
-  const displayPrice = currency === "USD" 
-    ? `$${product.priceUSD || 0}` 
-    : `৳${product.priceBDT || 0}`;
+  const displayPrice = formatMoney(currency === "USD" ? product.priceUSD : product.priceBDT, currency);
 
   const displayTitle = product.title || product.name || "Unnamed Product";
 
@@ -54,18 +42,8 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
         )}
 
-        <div className="absolute bottom-0 left-0 w-full p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out">
-          <button 
-            className="w-full bg-forest-slate text-white py-3 text-xs font-bold uppercase tracking-widest shadow-lg hover:bg-terracotta transition-colors flex items-center justify-center space-x-2"
-            onClick={(e) => {
-              e.preventDefault(); 
-              addToCart(product);
-              alert(`${displayTitle} added to cart!`);
-            }}
-          >
-            <ShoppingBag size={16} />
-            <span>Quick Add</span>
-          </button>
+        <div className="absolute bottom-0 left-0 w-full p-4 lg:translate-y-full group-hover:translate-y-0 focus-within:translate-y-0 transition-transform duration-300 ease-in-out">
+          <AddToCartButton product={product} label="Quick Add" className="py-3" />
         </div>
       </div>
 

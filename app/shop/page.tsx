@@ -1,31 +1,20 @@
-import { client } from "../../lib/sanity";
-import ShopFilter from "../../components/ShopFilter"; // IMPORT THE NEW COMPONENT
+import type { Metadata } from "next";
+import Image from "next/image";
+import { client, PRODUCT_FIELDS, type Product } from "../../lib/sanity";
+import ShopFilter from "../../components/ShopFilter";
 
-// Fetch all products
-const productsQuery = `*[_type == "product"] | order(_createdAt desc) {
-  _id,
-  title,
-  name,
-  "slug": slug.current,
-  priceBDT,
-  priceUSD,
-  "imageUrl": image.asset->url,
-  "category": category->title
-}`;
+export const metadata: Metadata = {
+  title: "Shop",
+  description: "Browse sustainably crafted, 100% biodegradable jute goods made by artisans in Bangladesh.",
+};
 
-// Fetch all categories to dynamically generate the filter tabs
-const categoriesQuery = `*[_type == "category"] | order(title asc) {
-  title
-}`;
-
-export const revalidate = 30;
-
-export default async function ShopPage() {
-  const products = await client.fetch(productsQuery);
-  const rawCategories = await client.fetch(categoriesQuery);
-  
-  // Clean up the Sanity category objects into a simple array of strings
-  const categories = rawCategories.map((cat: any) => cat.title).filter(Boolean);
+export default async function ShopPage({ searchParams }: { searchParams: Promise<{ category?: string | string[] }> }) {
+  const [{ category }, products, categories] = await Promise.all([
+    searchParams,
+    client.fetch<Product[]>(`*[_type == "product" && defined(slug.current)] | order(_createdAt desc) { ${PRODUCT_FIELDS} }`),
+    client.fetch<string[]>(`*[_type == "category" && defined(title)] | order(title asc).title`),
+  ]);
+  const selected = categories.find((title) => title === category) ?? "All";
 
   return (
     <div className="flex flex-col w-full bg-white text-black min-h-screen">
@@ -34,10 +23,13 @@ export default async function ShopPage() {
       <section className="relative pt-32 pb-24 px-6 text-center overflow-hidden">
         {/* Background Image & Light Glass Overlay */}
         <div className="absolute inset-0 z-0">
-          <img 
-            src="/images/bg.jpg" 
-            alt="Hope's Craft Collection" 
-            className="w-full h-full object-cover opacity-80" 
+          <Image
+            src="/images/bg.jpg"
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            className="object-cover opacity-80"
           />    
           <div className="absolute inset-0 bg-[#f5e8ce]/30 backdrop-blur-[2px]"></div>
         </div>
@@ -55,13 +47,13 @@ export default async function ShopPage() {
       {/* Product Grid & Filter System */}
       <section className="py-16 px-6 max-w-7xl mx-auto w-full">
         {products.length > 0 ? (
-          // PASS DATA TO OUR NEW INTERACTIVE CLIENT COMPONENT
-          <ShopFilter products={products} categories={categories} />
+          // The key resets the filter when a link changes ?category=
+          <ShopFilter key={selected} initialCategory={selected} products={products} categories={categories} />
         ) : (
           <div className="text-center py-20">
             <h2 className="font-serif text-2xl text-gray-400 mb-4">No products found.</h2>
             <p className="font-sans text-gray-500">
-              Please add some products in the Sanity Studio (http://localhost:3000/studio) to see them here!
+              New pieces are on their way. Please check back soon.
             </p>
           </div>
         )}

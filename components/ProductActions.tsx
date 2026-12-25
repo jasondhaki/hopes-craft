@@ -1,19 +1,16 @@
 "use client";
 
 import { useCurrency } from "../context/CurrencyContext";
-// 1. Import the Cart context
-import { useCart } from "../context/CartContext";
-import { ShoppingBag, Mail } from "lucide-react";
+import AddToCartButton from "./AddToCartButton";
+import { formatMoney } from "../lib/checkout";
+import type { Product } from "../lib/sanity";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 
-export default function ProductActions({ product }: { product: any }) {
+export default function ProductActions({ product }: { product: Product }) {
   const { currency } = useCurrency();
-  // 2. Extract the addToCart function
-  const { addToCart } = useCart();
 
-  const displayPrice = currency === "USD" 
-    ? `$${product.priceUSD || 0}` 
-    : `৳${product.priceBDT || 0}`;
+  const displayPrice = formatMoney(currency === "USD" ? product.priceUSD : product.priceBDT, currency);
 
   return (
     <div className="flex flex-col space-y-6">
@@ -22,17 +19,7 @@ export default function ProductActions({ product }: { product: any }) {
       </div>
 
       <div className="flex flex-col space-y-3">
-        {/* 3. Wire up the button */}
-        <button 
-          onClick={() => {
-            addToCart(product);
-            alert(`${product.title || product.name || "Item"} added to cart!`);
-          }}
-          className="w-full bg-forest-slate text-white py-4 text-xs font-bold uppercase tracking-widest shadow-lg hover:bg-terracotta transition-colors flex items-center justify-center space-x-2 rounded-sm"
-        >
-          <ShoppingBag size={18} />
-          <span>Add to Cart</span>
-        </button>
+        <AddToCartButton product={product} label="Add to Cart" className="py-4 rounded-sm" />
 
         <Link 
           href="/wholesale"

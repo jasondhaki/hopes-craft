@@ -116,6 +116,7 @@ proxy.ts      Decides which pages need sign-in
 The site is built for [Vercel](https://vercel.com). Import the repository, add the environment variables, and deploy. Before taking real payments:
 
 - [ ] Replace the Stripe and SSLCommerz test credentials with live ones, and set `SSLCOMMERZ_IS_SANDBOX` to `false`
+- [ ] Replace the Clerk development keys with those of a production instance
 - [ ] Add the Stripe webhook and `STRIPE_WEBHOOK_SECRET`
 - [ ] Set `NEXT_PUBLIC_BASE_URL` to the public address
 - [ ] Verify a sending domain in Resend and set `EMAIL_FROM`

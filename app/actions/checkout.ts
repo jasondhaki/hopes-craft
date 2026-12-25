@@ -1,46 +1,53 @@
 "use server";
 
-import { createClient } from "next-sanity";
+import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { CheckoutError, parseCheckout, priceOrder, type PricedProduct } from "../../lib/checkout";
+import { fetchPricedProducts, saveOrder } from "../../lib/orders";
+import { createSslCommerzCheckout } from "../../lib/sslcommerz";
+import { createStripeCheckout } from "../../lib/stripe";
 
-// We create a special WRITE client here. 
-// It uses a secret token that NEVER gets exposed to the frontend.
-const writeClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET,
-  apiVersion: "2023-05-03",
-  useCdn: false, // Must be false for writing data
-  token: process.env.SANITY_API_TOKEN, // WE WILL GENERATE THIS NEXT
-});
+/** `products` is returned when the cart is out of date, so the browser can correct it. */
+export type PlaceOrderResult = { url: string } | { error: string; products?: PricedProduct[] };
 
-export async function createOrder(orderData: any) {
+export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
+  // Server actions can be called directly, so proxy.ts does not protect this.
+  const { userId } = await auth();
+  if (!userId) return { error: "Please sign in to place an order." };
+
+  let products: PricedProduct[] = [];
   try {
-    const newOrder = await writeClient.create({
-      _type: "order",
-      orderNumber: `ORD-${Math.floor(Date.now() / 1000)}`, // Simple unique ID
-      customerName: orderData.name,
-      email: orderData.email,
-      phone: orderData.phone,
-      address: orderData.address,
-      totalPrice: orderData.total,
-      currency: orderData.currency,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      
-      // Mapping the frontend cart items to Sanity references
-      items: orderData.items.map((item: any) => ({
-        _key: Math.random().toString(36).substring(7), // Sanity arrays need unique keys
-        product: {
-          _type: "reference",
-          _ref: item._id, // This links the order to the actual product in your database
-        },
-        quantity: item.quantity,
-        price: orderData.currency === "USD" ? item.priceUSD : item.priceBDT,
-      })),
-    });
+    const checkout = parseCheckout(input);
+    products = await fetchPricedProducts(checkout.items.map((item) => item._id));
+    const priced = priceOrder(checkout.items, products, checkout.currency);
+    if (priced.total !== checkout.expectedTotal) {
+      throw new CheckoutError("Some prices have changed. Please review the new total and try again.", true);
+    }
 
-    return { success: true, orderId: newOrder.orderNumber };
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || (await headers()).get("origin");
+    if (!baseUrl) throw new Error("Cannot determine the site URL");
+
+    const orderNumber = await saveOrder(checkout, priced, userId);
+
+    switch (checkout.method) {
+      case "stripe":
+        return { url: await createStripeCheckout({ orderNumber, email: checkout.customer.email, lines: priced.lines, baseUrl }) };
+      case "sslcommerz":
+        return {
+          url: await createSslCommerzCheckout({
+            orderNumber,
+            total: priced.total,
+            itemCount: priced.lines.reduce((sum, line) => sum + line.quantity, 0),
+            customer: checkout.customer,
+            baseUrl,
+          }),
+        };
+      case "cod":
+        return { url: `/checkout/success?order_id=${orderNumber}` };
+    }
   } catch (error) {
-    console.error("Failed to create order in Sanity:", error);
-    return { success: false, error: "Failed to process order." };
+    if (error instanceof CheckoutError) return { error: error.message, ...(error.cartChanged && { products }) };
+    console.error("Checkout failed:", error);
+    return { error: "We could not start your payment. You have not been charged. Please try again." };
   }
 }

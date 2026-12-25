@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -15,6 +16,7 @@ export default function HeroSlider() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % backgroundImages.length);
     }, 5000);
@@ -24,16 +26,16 @@ export default function HeroSlider() {
   return (
     <section className="relative w-full h-[calc(95vh-115px)] min-h-[600px] flex flex-shrink-0 items-center justify-center text-center px-4 overflow-hidden bg-forest-slate">
       {backgroundImages.map((src, index) => (
-        <div
+        <Image
           key={src}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+          src={src}
+          alt=""
+          fill
+          preload={index === 0}
+          sizes="100vw"
+          className={`object-cover transition-opacity duration-1000 ease-in-out ${
             index === currentSlide ? "opacity-100" : "opacity-0"
           }`}
-          style={{
-            backgroundImage: `url(${src})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
         />
       ))}
 

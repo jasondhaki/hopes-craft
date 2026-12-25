@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image"; // <-- NEW IMPORT
-import { ArrowRight, Globe, Anchor, Package } from "lucide-react";
+import Image from "next/image";
+import { Globe, Anchor, Package } from "lucide-react";
 import { sendWholesaleEmail } from "../actions/wholesale";
+import Honeypot from "../../components/Honeypot";
 
 export default function WholesalePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,21 +28,12 @@ export default function WholesalePage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const data = new FormData(e.currentTarget);
     setIsSubmitting(true);
     setErrorMessage("");
 
     try {
-      // 1. Package your React state into a FormData object
-      const data = new FormData();
-      data.append("firstName", formData.firstName);
-      data.append("lastName", formData.lastName);
-      data.append("email", formData.email);
-      data.append("company", formData.company);
-      data.append("port", formData.port);
-      data.append("volume", formData.volume);
-      data.append("details", formData.details);
 
-      // 2. Send it to our secure Server Action
       const result = await sendWholesaleEmail(data);
 
       if (result.success) {
@@ -65,7 +57,7 @@ export default function WholesalePage() {
         </div>
         <h1 className="font-serif text-4xl md:text-5xl font-bold text-forest-slate mb-4">Inquiry Received</h1>
         <p className="font-sans text-lg text-gray-600 mb-8 max-w-lg mx-auto">
-          Thank you for your interest in partnering with Hope's Craft. Our B2B team will review your requirements and contact you within 24-48 hours with a custom quote.
+          Thank you for your interest in partnering with Hope&apos;s Craft. Our B2B team will review your requirements and contact you within 24-48 hours with a custom quote.
         </p>
         <button 
           onClick={() => {
@@ -155,43 +147,44 @@ export default function WholesalePage() {
             <h3 className="font-serif text-2xl font-bold text-forest-slate mb-8 border-b border-gray-200 pb-4">Request a Wholesale Quote</h3>
             
             {errorMessage && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 text-sm font-sans rounded-sm">
+              <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 text-sm font-sans rounded-sm">
                 {errorMessage}
               </div>
             )}
             
             <form onSubmit={handleSubmit} className="space-y-6">
+              <Honeypot />
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">First Name *</label>
-                  <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
+                  <label htmlFor="firstName" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">First Name *</label>
+                  <input type="text" id="firstName" name="firstName" value={formData.firstName} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
                 </div>
                 <div>
-                  <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Last Name *</label>
-                  <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
+                  <label htmlFor="lastName" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Last Name *</label>
+                  <input type="text" id="lastName" name="lastName" value={formData.lastName} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
                 </div>
               </div>
 
               <div>
-                <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Business Email *</label>
-                <input type="email" name="email" value={formData.email} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
+                <label htmlFor="email" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Business Email *</label>
+                <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Company Name *</label>
-                  <input type="text" name="company" value={formData.company} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
+                  <label htmlFor="company" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Company Name *</label>
+                  <input type="text" id="company" name="company" value={formData.company} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
                 </div>
                 <div>
-                  <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Target Shipping Port</label>
-                  <input type="text" name="port" value={formData.port} onChange={handleChange} placeholder="e.g., Los Angeles, CA" className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
+                  <label htmlFor="port" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Target Shipping Port</label>
+                  <input type="text" id="port" name="port" value={formData.port} onChange={handleChange} placeholder="e.g., Los Angeles, CA" className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white" />
                 </div>
               </div>
 
               <div>
-                <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Estimated Volume / Quantity *</label>
-                <select name="volume" value={formData.volume} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white text-forest-slate">
+                <label htmlFor="volume" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Estimated Volume / Quantity *</label>
+                <select id="volume" name="volume" value={formData.volume} onChange={handleChange} required className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white text-forest-slate">
                   <option value="" disabled>Select an option</option>
                   <option value="100-500">100 - 500 units</option>
                   <option value="500-1000">500 - 1,000 units</option>
@@ -201,8 +194,8 @@ export default function WholesalePage() {
               </div>
 
               <div>
-                <label className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Project Details *</label>
-                <textarea name="details" value={formData.details} onChange={handleChange} required rows={4} placeholder="Tell us about your target timeline and specific product interests..." className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white"></textarea>
+                <label htmlFor="details" className="block font-sans text-xs font-bold text-forest-slate uppercase tracking-widest mb-2">Project Details *</label>
+                <textarea id="details" name="details" value={formData.details} onChange={handleChange} required rows={4} placeholder="Tell us about your target timeline and specific product interests..." className="w-full border border-gray-300 p-3 rounded-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta bg-white"></textarea>
               </div>
 
               <button 

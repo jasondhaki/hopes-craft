@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { 
-  ArrowRight, Globe, Leaf, HeartHandshake, 
+  Globe, Leaf, HeartHandshake, 
   Sun, Scissors, PenTool, Package 
 } from "lucide-react";
 
@@ -37,6 +38,11 @@ const artisans = [
   }
 ];
 
+export const metadata: Metadata = {
+  title: "Our Story",
+  description: "The people and the process behind Hope's Craft jute goods.",
+};
+
 export default function StoryPage() {
   return (
     <div className="flex flex-col w-full bg-white text-black">
@@ -60,7 +66,7 @@ export default function StoryPage() {
             Our <span className="text-[#E2725B] italic font-light">Story</span>
           </h1>
           <p className="font-sans text-lg md:text-xl text-forest-slate/90 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-sm">
-            Rooted in the heart of Bangladesh, Hope's Craft is a tribute to generations of artisans weaving Jute into sustainable art.
+            Rooted in the heart of Bangladesh, Hope&apos;s Craft is a tribute to generations of artisans weaving Jute into sustainable art.
           </p>
         </div>
       </section>
@@ -129,7 +135,7 @@ export default function StoryPage() {
               For centuries, this 100% biodegradable, remarkably durable fiber has been cultivated in our local deltas. However, modern synthetic materials pushed this heritage to the brink. 
             </p>
             <p>
-              Hope's Craft was born out of a desire to revive this traditional artistry. We don't just manufacture goods; we preserve history. By maintaining a transparent, ethical supply chain, we ensure that the hands turning raw jute into exquisite pieces are honored and compensated fairly.
+              Hope&apos;s Craft was born out of a desire to revive this traditional artistry. We don&apos;t just manufacture goods; we preserve history. By maintaining a transparent, ethical supply chain, we ensure that the hands turning raw jute into exquisite pieces are honored and compensated fairly.
             </p>
           </div>
         </div>
@@ -157,7 +163,7 @@ export default function StoryPage() {
                 </div>
                 <h4 className="font-serif text-2xl font-bold mb-1">{artisan.name}</h4>
                 <p className="font-sans text-xs uppercase tracking-widest text-terracotta mb-6 font-bold">{artisan.role}</p>
-                <p className="font-serif italic text-forest-slate/80 text-lg leading-relaxed">"{artisan.quote}"</p>
+                <p className="font-serif italic text-forest-slate/80 text-lg leading-relaxed">&quot;{artisan.quote}&quot;</p>
               </div>
             ))}
           </div>
@@ -245,7 +251,7 @@ export default function StoryPage() {
                 <div className="absolute -left-[41px] md:-left-[57px] top-1 w-4 h-4 bg-terracotta rounded-full shadow-[0_0_0_8px_white]"></div>
                 <span className="font-sans font-bold text-terracotta tracking-widest text-sm">2023</span>
                 <h4 className="font-serif text-2xl font-bold mt-2 mb-3">The Spark</h4>
-                <p className="font-sans text-forest-slate/70">Hope's Craft is established with a singular mission: to reintroduce the "Golden Fiber" to the modern world through high-quality, ethically produced home goods.</p>
+                <p className="font-sans text-forest-slate/70">Hope&apos;s Craft is established with a singular mission: to reintroduce the &quot;Golden Fiber&quot; to the modern world through high-quality, ethically produced home goods.</p>
               </div>
 
               <div className="relative">

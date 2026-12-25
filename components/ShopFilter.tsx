@@ -1,27 +1,29 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductCard from "./ProductCard";
+import type { Product } from "../lib/sanity";
 
 interface ShopFilterProps {
-  products: any[];
+  products: Product[];
   categories: string[];
+  initialCategory: string;
 }
 
 const ITEMS_PER_PAGE = 24;
 
-export default function ShopFilter({ products, categories }: ShopFilterProps) {
-  const [activeCategory, setActiveCategory] = useState("All");
+export default function ShopFilter({ products, categories, initialCategory }: ShopFilterProps) {
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [currentPage, setCurrentPage] = useState(1);
   
   // Create a reference to the top of our component
   const topRef = useRef<HTMLDivElement>(null);
 
-  // Instantly reset to Page 1 whenever the user changes the category
-  useEffect(() => {
+  const selectCategory = (category: string) => {
+    setActiveCategory(category);
     setCurrentPage(1);
-  }, [activeCategory]);
+  };
 
   // Function to handle page changes and gracefully scroll back to the top
   const handlePageChange = (newPage: number) => {
@@ -59,7 +61,7 @@ export default function ShopFilter({ products, categories }: ShopFilterProps) {
         {/* Buttons Container: Row on Mobile, Column on Desktop */}
         <div className="flex flex-row lg:flex-col overflow-x-auto hide-scrollbar gap-3 pb-2 lg:pb-0">
           <button
-            onClick={() => setActiveCategory("All")}
+            onClick={() => selectCategory("All")}
             className={`shrink-0 text-left px-6 py-4 lg:w-full rounded-sm font-sans text-xs font-bold uppercase tracking-widest transition-all duration-300 ${
               activeCategory === "All"
                 ? "bg-forest-slate text-white shadow-md"
@@ -72,7 +74,7 @@ export default function ShopFilter({ products, categories }: ShopFilterProps) {
           {categories.map((category) => (
             <button
               key={category}
-              onClick={() => setActiveCategory(category)}
+              onClick={() => selectCategory(category)}
               className={`shrink-0 text-left px-6 py-4 lg:w-full rounded-sm font-sans text-xs font-bold uppercase tracking-widest transition-all duration-300 ${
                 activeCategory === category
                   ? "bg-forest-slate text-white shadow-md"
@@ -90,7 +92,7 @@ export default function ShopFilter({ products, categories }: ShopFilterProps) {
         {currentProducts.length > 0 ? (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 animate-in fade-in zoom-in-95 duration-500">
-              {currentProducts.map((product: any) => (
+              {currentProducts.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
@@ -138,7 +140,7 @@ export default function ShopFilter({ products, categories }: ShopFilterProps) {
           <div className="text-center py-20 animate-in fade-in duration-500 bg-gray-50 rounded-sm border border-gray-100">
             <h2 className="font-serif text-2xl text-gray-400 mb-4">No products found in this category.</h2>
             <button 
-              onClick={() => setActiveCategory("All")}
+              onClick={() => selectCategory("All")}
               className="font-sans text-xs font-bold uppercase tracking-widest text-terracotta hover:text-forest-slate transition-colors border-b-2 border-transparent hover:border-forest-slate pb-1"
             >
               View All Products

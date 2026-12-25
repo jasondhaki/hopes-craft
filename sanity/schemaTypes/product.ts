@@ -9,12 +9,14 @@ export default defineType({
       name: 'name',
       title: 'Name',
       type: 'string',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
       options: { source: 'name' },
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'image',
@@ -34,12 +36,14 @@ export default defineType({
       title: 'Price (USD)',
       type: 'number',
       description: 'International retail price in US Dollars.',
+      validation: (rule) => rule.required().positive().precision(2),
     }),
     defineField({
       name: 'priceBDT',
       title: 'Price (BDT)',
       type: 'number',
       description: 'Domestic retail price in Bangladeshi Taka.',
+      validation: (rule) => rule.required().positive().precision(2),
     }),
     defineField({
       name: 'weight',
@@ -51,6 +55,13 @@ export default defineType({
       name: 'description',
       title: 'Description',
       type: 'text',
+    }),
+    defineField({
+      name: 'isBestSeller',
+      title: 'Best Seller',
+      type: 'boolean',
+      description: 'Show this product in the Best Sellers section of the home page.',
+      initialValue: false,
     }),
   ],
 })

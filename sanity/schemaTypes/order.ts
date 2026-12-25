@@ -1,4 +1,6 @@
-export default {
+import { defineType } from 'sanity'
+
+export default defineType({
   name: 'order',
   title: 'Order',
   type: 'document',
@@ -27,10 +29,10 @@ export default {
           ],
           preview: {
             select: {
-              title: 'product.title',
+              title: 'product.name',
               subtitle: 'quantity'
             },
-            prepare(selection: any) {
+            prepare(selection) {
               const { title, subtitle } = selection;
               return {
                 title: title || 'Unknown Product',
@@ -59,6 +61,40 @@ export default {
       },
       initialValue: 'pending'
     },
+    {
+      name: 'paymentMethod',
+      title: 'Payment Method',
+      type: 'string',
+      readOnly: true,
+      options: {
+        list: [
+          { title: 'Stripe', value: 'stripe' },
+          { title: 'SSLCommerz', value: 'sslcommerz' },
+          { title: 'Cash on Delivery', value: 'cod' }
+        ]
+      }
+    },
+    {
+      name: 'paymentStatus',
+      title: 'Payment Status',
+      type: 'string',
+      description: 'Set automatically once the gateway confirms the payment. "Needs review" means SSLCommerz flagged it as risky: check it in the SSLCommerz panel before shipping.',
+      options: {
+        list: [
+          { title: 'Unpaid', value: 'unpaid' },
+          { title: 'Paid', value: 'paid' },
+          { title: 'Needs review', value: 'review' }
+        ],
+        layout: 'radio'
+      }
+    },
+    { name: 'transactionId', title: 'Transaction ID', type: 'string', readOnly: true },
+    { name: 'paidAt', title: 'Paid At', type: 'datetime', readOnly: true },
+    { name: 'userId', title: 'Clerk User ID', type: 'string', readOnly: true },
     { name: 'createdAt', title: 'Created At', type: 'datetime' }
-  ]
-}
+  ],
+  preview: {
+    select: { title: 'orderNumber', customer: 'customerName', payment: 'paymentStatus' },
+    prepare: ({ title, customer, payment }) => ({ title, subtitle: `${customer} (${payment || 'payment unknown'})` })
+  }
+})

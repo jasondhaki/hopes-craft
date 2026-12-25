@@ -1,36 +1,17 @@
 "use server";
 
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { emailField, field, submitForm } from "../../lib/email";
 
 export async function sendContactEmail(formData: FormData) {
-  // Extracting the exact fields from your custom form
-  const name = formData.get("name");
-  const email = formData.get("email");
-  const subject = formData.get("subject");
-  const message = formData.get("message");
-
-  try {
-    await resend.emails.send({
-      from: "Hope's Craft <onboarding@resend.dev>", // Resend's testing email
-      to: "jasondhaki05@gmail.com", // REPLACE THIS with your actual admin email!
+  return submitForm(formData, (form) => {
+    const name = field(form, "name");
+    const email = emailField(form);
+    const subject = field(form, "subject");
+    const message = field(form, "message", { max: 5000, multiline: true });
+    return {
       subject: `New Contact Request: ${subject}`,
-      text: `
-        You have a new message from the Hope's Craft contact form:
-        
-        Name: ${name}
-        Email: ${email}
-        Subject: ${subject}
-        
-        Message:
-        ${message}
-      `,
-    });
-
-    return { success: true };
-  } catch (error) {
-    console.error("Email failed to send:", error);
-    return { success: false, error: "Failed to send email." };
-  }
+      replyTo: email,
+      text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\n${message}`,
+    };
+  });
 }

@@ -14,6 +14,12 @@
 }
 
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   /* Custom DaisyUI Theme */
   [data-theme="hopetheme"] {
     color-scheme: light;

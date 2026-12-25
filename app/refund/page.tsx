@@ -1,8 +1,12 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, RefreshCcw } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Refund & Return Policy",
+  description: "How returns and refunds work at Hope's Craft.",
+};
 
 export default function RefundPage() {
   // Navigation array for the sticky sidebar
@@ -15,15 +19,6 @@ export default function RefundPage() {
     { id: "shipping", title: "6. Return Shipping Costs" },
   ];
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      const y = element.getBoundingClientRect().top + window.scrollY - 100; // Offset for fixed navbar
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
-
   return (
     <div className="flex flex-col w-full bg-white text-black min-h-screen">
       
@@ -32,7 +27,7 @@ export default function RefundPage() {
         {/* Background Image & Light Glass Overlay */}
         <div className="absolute inset-0 z-0">
           <Image 
-            src="/image_b51cfa.jpg" 
+            src="/images/bg.jpg" 
             alt="Refund and Return Policy" 
             fill
             priority
@@ -70,7 +65,6 @@ export default function RefundPage() {
                 <a 
                   key={section.id}
                   href={`#${section.id}`}
-                  onClick={(e) => scrollToSection(e, section.id)}
                   className="font-sans text-sm font-medium text-gray-500 hover:text-terracotta transition-colors"
                 >
                   {section.title}
@@ -134,7 +128,7 @@ export default function RefundPage() {
           {/* Footer of the Refund Policy */}
           <div className="pt-12 mt-12 border-t border-gray-200 bg-gray-50 p-8 rounded-sm">
             <p className="text-sm font-bold text-forest-slate mb-2 uppercase tracking-widest">
-              Last updated: {new Date().toLocaleDateString()}
+              Last updated: May 30, 2026
             </p>
             <p className="text-sm text-gray-500">
               To initiate a return or ask a question about this policy, please contact our support team at <a href="mailto:support@hopescraft.com" className="text-terracotta hover:underline">support@hopescraft.com</a> with your order number.

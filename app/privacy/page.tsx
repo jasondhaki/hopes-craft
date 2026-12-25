@@ -1,8 +1,12 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Hope's Craft collects, uses and protects your information.",
+};
 
 export default function PrivacyPage() {
   // Navigation array for the sticky sidebar
@@ -17,15 +21,6 @@ export default function PrivacyPage() {
     { id: "changes", title: "8. Changes to Policy" },
   ];
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      const y = element.getBoundingClientRect().top + window.scrollY - 100; // Offset for fixed navbar
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
-
   return (
     <div className="flex flex-col w-full bg-white text-black min-h-screen">
       
@@ -34,7 +29,7 @@ export default function PrivacyPage() {
         {/* Background Image & Light Glass Overlay */}
         <div className="absolute inset-0 z-0">
           <Image 
-            src="/image_b51cfa.jpg" 
+            src="/images/bg.jpg" 
             alt="Privacy and Security" 
             fill
             priority
@@ -72,7 +67,6 @@ export default function PrivacyPage() {
                 <a 
                   key={section.id}
                   href={`#${section.id}`}
-                  onClick={(e) => scrollToSection(e, section.id)}
                   className="font-sans text-sm font-medium text-gray-500 hover:text-terracotta transition-colors"
                 >
                   {section.title}
@@ -94,7 +88,7 @@ export default function PrivacyPage() {
           <div id="collection" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">1. Information We Collect</h2>
             <p>
-              When you interact with Hope's Craft, we collect specific information to fulfill your requests. This includes <strong>Personal Data</strong> (such as your name, billing/shipping addresses, email, and phone number) provided during checkout or account creation. For our wholesale partners, we also collect <strong>Business Data</strong> (company name, tax IDs, target shipping ports) via our B2B portal. Additionally, we automatically collect <strong>Device & Usage Data</strong> (IP address, browser type, pages visited) to optimize our platform's performance.
+              When you interact with Hope&apos;s Craft, we collect specific information to fulfill your requests. This includes <strong>Personal Data</strong> (such as your name, billing/shipping addresses, email, and phone number) provided during checkout or account creation. For our wholesale partners, we also collect <strong>Business Data</strong> (company name, tax IDs, target shipping ports) via our B2B portal. Additionally, we automatically collect <strong>Device & Usage Data</strong> (IP address, browser type, pages visited) to optimize our platform&apos;s performance.
             </p>
           </div>
 
@@ -108,7 +102,7 @@ export default function PrivacyPage() {
           <div id="cookies" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">3. Cookies & Tracking Technologies</h2>
             <p>
-              Hope's Craft utilizes cookies and similar tracking technologies to enhance your browsing experience. Essential cookies are used to maintain your global shopping cart state (e.g., retaining items in your cart) and currency preferences (BDT vs. USD). Analytical cookies help us understand user traffic patterns. You can instruct your browser to refuse all non-essential cookies, though some features of our site may not function properly as a result.
+              Hope&apos;s Craft utilizes cookies and similar tracking technologies to enhance your browsing experience. Essential cookies are used to maintain your global shopping cart state (e.g., retaining items in your cart) and currency preferences (BDT vs. USD). Analytical cookies help us understand user traffic patterns. You can instruct your browser to refuse all non-essential cookies, though some features of our site may not function properly as a result.
             </p>
           </div>
 
@@ -129,7 +123,7 @@ export default function PrivacyPage() {
           <div id="international" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">6. International Data Transfers</h2>
             <p>
-              Because Hope's Craft operates globally and utilizes international cloud infrastructure, your information, including Personal Data, may be transferred to—and maintained on—computers located outside of your state, province, country, or other governmental jurisdiction where the data protection laws may differ from those of your jurisdiction. By consenting to this Privacy Policy and submitting your data, you agree to these transfers.
+              Because Hope&apos;s Craft operates globally and utilizes international cloud infrastructure, your information, including Personal Data, may be transferred to—and maintained on—computers located outside of your state, province, country, or other governmental jurisdiction where the data protection laws may differ from those of your jurisdiction. By consenting to this Privacy Policy and submitting your data, you agree to these transfers.
             </p>
           </div>
 
@@ -143,14 +137,14 @@ export default function PrivacyPage() {
           <div id="changes" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">8. Changes to This Policy</h2>
             <p>
-              We may update our Privacy Policy periodically to reflect changes in our practices or for other operational, legal, or regulatory reasons. We will notify you of any material changes by posting the new Privacy Policy on this page and updating the "Last updated" date below. You are advised to review this Privacy Policy periodically for any changes.
+              We may update our Privacy Policy periodically to reflect changes in our practices or for other operational, legal, or regulatory reasons. We will notify you of any material changes by posting the new Privacy Policy on this page and updating the &quot;Last updated&quot; date below. You are advised to review this Privacy Policy periodically for any changes.
             </p>
           </div>
 
           {/* Footer of the Privacy Policy */}
           <div className="pt-12 mt-12 border-t border-gray-200 bg-gray-50 p-8 rounded-sm">
             <p className="text-sm font-bold text-forest-slate mb-2 uppercase tracking-widest">
-              Last updated: {new Date().toLocaleDateString()}
+              Last updated: May 30, 2026
             </p>
             <p className="text-sm text-gray-500">
               If you have any questions, concerns, or data requests regarding this Privacy Policy, please contact our compliance team at <a href="mailto:privacy@hopescraft.com" className="text-terracotta hover:underline">privacy@hopescraft.com</a>.

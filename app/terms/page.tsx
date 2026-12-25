@@ -1,8 +1,12 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image"; // <-- NEW IMPORT
 import { ArrowLeft, Scale } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions",
+  description: "The terms that apply when you use the Hope's Craft store.",
+};
 
 export default function TermsPage() {
   // Navigation array for our new sticky sidebar
@@ -17,15 +21,6 @@ export default function TermsPage() {
     { id: "governing-law", title: "8. Governing Law" },
   ];
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      const y = element.getBoundingClientRect().top + window.scrollY - 100; // Offset for fixed navbar
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
-
   return (
     <div className="flex flex-col w-full bg-white text-black min-h-screen">
       
@@ -34,7 +29,7 @@ export default function TermsPage() {
         {/* Background Image & Light Glass Overlay */}
         <div className="absolute inset-0 z-0">
           <Image 
-            src="/image_b51cfa.jpg" 
+            src="/images/bg.jpg" 
             alt="Legal terms background" 
             fill
             priority
@@ -72,7 +67,6 @@ export default function TermsPage() {
                 <a 
                   key={section.id}
                   href={`#${section.id}`}
-                  onClick={(e) => scrollToSection(e, section.id)}
                   className="font-sans text-sm font-medium text-gray-500 hover:text-terracotta transition-colors"
                 >
                   {section.title}
@@ -94,21 +88,21 @@ export default function TermsPage() {
           <div id="intro" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">1. Introduction</h2>
             <p>
-              Welcome to Hope's Craft. By accessing our website, creating an account, or purchasing our sustainable jute products, you agree to be bound by these Terms and Conditions. These terms apply to all visitors, users, and B2B partners who access or use the Service. If you disagree with any part of the terms, you may not access the Service.
+              Welcome to Hope&apos;s Craft. By accessing our website, creating an account, or purchasing our sustainable jute products, you agree to be bound by these Terms and Conditions. These terms apply to all visitors, users, and B2B partners who access or use the Service. If you disagree with any part of the terms, you may not access the Service.
             </p>
           </div>
 
           <div id="ip" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">2. Intellectual Property</h2>
             <p>
-              The platform and its original content, features, photography, branding, and functionality are and will remain the exclusive property of Hope's Craft and its licensors. Our brand narrative, site design, and artisan stories are protected by copyright, trademark, and international intellectual property laws. You may not reproduce, distribute, or create derivative works without our explicit written consent.
+              The platform and its original content, features, photography, branding, and functionality are and will remain the exclusive property of Hope&apos;s Craft and its licensors. Our brand narrative, site design, and artisan stories are protected by copyright, trademark, and international intellectual property laws. You may not reproduce, distribute, or create derivative works without our explicit written consent.
             </p>
           </div>
 
           <div id="products" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">3. Handcrafted Products</h2>
             <p>
-              All of our jute products are sustainably handcrafted by artisans in Bangladesh. Therefore, slight variations in weave, color, texture, and dimensions are natural characteristics of the material and the human element of craftsmanship—they are not defects. While we make every effort to display the colors and images of our products accurately, we cannot guarantee that your device's display of any color will be perfectly accurate.
+              All of our jute products are sustainably handcrafted by artisans in Bangladesh. Therefore, slight variations in weave, color, texture, and dimensions are natural characteristics of the material and the human element of craftsmanship—they are not defects. While we make every effort to display the colors and images of our products accurately, we cannot guarantee that your device&apos;s display of any color will be perfectly accurate.
             </p>
           </div>
 
@@ -122,21 +116,21 @@ export default function TermsPage() {
           <div id="third-party" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">5. Third-Party Services & Payments</h2>
             <p>
-              Our store utilizes trusted third-party payment gateways (including Stripe, SSLCommerz, and mobile banking providers like bKash) to process transactions securely. By making a purchase, you agree to their respective terms of service. Hope's Craft does not store your direct credit card information on our servers. We are not liable for any service interruptions, errors, or security breaches originating from these third-party payment processors.
+              Our store utilizes trusted third-party payment gateways (including Stripe, SSLCommerz, and mobile banking providers like bKash) to process transactions securely. By making a purchase, you agree to their respective terms of service. Hope&apos;s Craft does not store your direct credit card information on our servers. We are not liable for any service interruptions, errors, or security breaches originating from these third-party payment processors.
             </p>
           </div>
 
           <div id="liability" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">6. Limitation of Liability</h2>
             <p>
-              In no event shall Hope's Craft, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from (i) your access to or use of or inability to access or use the Service; (ii) any conduct or content of any third party on the Service; or (iii) unauthorized access, use or alteration of your transmissions or content.
+              In no event shall Hope&apos;s Craft, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from (i) your access to or use of or inability to access or use the Service; (ii) any conduct or content of any third party on the Service; or (iii) unauthorized access, use or alteration of your transmissions or content.
             </p>
           </div>
 
           <div id="changes" className="space-y-4 scroll-mt-24">
             <h2 className="font-serif text-2xl font-bold text-forest-slate border-b border-gray-100 pb-2">7. Changes to Terms</h2>
             <p>
-              We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion. By continuing to access or use our Service after those revisions become effective, you agree to be bound by the revised terms.
+              We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days&apos; notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion. By continuing to access or use our Service after those revisions become effective, you agree to be bound by the revised terms.
             </p>
           </div>
 
@@ -150,7 +144,7 @@ export default function TermsPage() {
           {/* Footer of the Terms */}
           <div className="pt-12 mt-12 border-t border-gray-200 bg-gray-50 p-8 rounded-sm">
             <p className="text-sm font-bold text-forest-slate mb-2 uppercase tracking-widest">
-              Last updated: {new Date().toLocaleDateString()}
+              Last updated: May 30, 2026
             </p>
             <p className="text-sm text-gray-500">
               If you have any questions, concerns, or require clarification regarding these Terms & Conditions, please contact our legal team at <a href="mailto:support@hopescraft.com" className="text-terracotta hover:underline">support@hopescraft.com</a>.

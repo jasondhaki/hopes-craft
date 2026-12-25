@@ -5,14 +5,18 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { CurrencyProvider } from "../context/CurrencyContext"; 
 import { CartProvider } from "../context/CartContext"; 
-import { ClerkProvider } from "@clerk/nextjs"; // <-- 1. Import Clerk
+import { ClerkProvider } from "@clerk/nextjs";
+import HideOnStudio from "../components/HideOnStudio";
+import { SITE_URL } from "../lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" });
 
 export const metadata: Metadata = {
-  title: "Hope's Craft",
-  description: "Heritage Storytelling & Sustainable Jute Commerce",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Hope's Craft | Handcrafted Jute from Bangladesh", template: "%s | Hope's Craft" },
+  description: "Sustainable, biodegradable jute goods handcrafted by artisans in Bangladesh. Retail and wholesale.",
+  openGraph: { siteName: "Hope's Craft", type: "website", images: ["/images/bg.jpg"] },
 };
 
 export default function RootLayout({
@@ -21,17 +25,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // 2. Wrap the entire HTML tree in Clerk's secure provider
     <ClerkProvider>
-      <html lang="en" data-theme="hopetheme">
-        <body className={`${inter.variable} ${playfair.variable} font-sans bg-jute-base text-forest-slate min-h-screen flex flex-col`}>
+      <html lang="en" className={`${inter.variable} ${playfair.variable}`} data-theme="hopetheme" data-scroll-behavior="smooth">
+        <body className="font-sans bg-jute-base text-forest-slate min-h-screen flex flex-col">
           <CurrencyProvider>
             <CartProvider>
-              <Navbar />
+              <HideOnStudio><Navbar /></HideOnStudio>
               <main className="flex-grow">
                 {children}
               </main>
-              <Footer />
+              <HideOnStudio><Footer /></HideOnStudio>
             </CartProvider>
           </CurrencyProvider>
         </body>
